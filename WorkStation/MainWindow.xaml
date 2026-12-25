@@ -1,0 +1,278 @@
+<Window x:Class="WorkStation.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:WorkStation"
+    Title="WorkStation · 工作台" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="True"
+    WindowStartupLocation="Manual" Background="#1A1F35" Foreground="{StaticResource Text}"
+    FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+    Width="668" Height="134" PreviewKeyDown="HandleKey">
+  <Window.Resources>
+    <Style x:Key="Keycap" TargetType="Border">
+      <Setter Property="BorderBrush" Value="#7893A4CC"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Background" Value="#283B4C73"/>
+      <Setter Property="CornerRadius" Value="5"/>
+      <Setter Property="Padding" Value="6,2"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Heading" TargetType="DockPanel">
+      <Setter Property="Margin" Value="0,0,0,8"/>
+      <Setter Property="Height" Value="28"/>
+    </Style>
+  </Window.Resources>
+  <local:PopupHost x:Name="Popup">
+  <Border BorderThickness="1" BorderBrush="#8391A3CD" CornerRadius="9" ClipToBounds="True">
+    <Border.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint=".94,1">
+        <GradientStop Color="#EC242D4A" Offset="0"/>
+        <GradientStop Color="#D71B2036" Offset=".47"/>
+        <GradientStop Color="#E620223C" Offset="1"/>
+      </LinearGradientBrush>
+    </Border.Background>
+    <Grid>
+      <Border x:Name="PageTint" CornerRadius="8" Opacity="0" IsHitTestVisible="False">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,.8">
+            <GradientStop Color="#22658EFF" Offset="0"/>
+            <GradientStop Color="#066D89E5" Offset=".52"/>
+            <GradientStop Color="#1C9C79F8" Offset="1"/>
+          </LinearGradientBrush>
+        </Border.Background>
+      </Border>
+      <Grid x:Name="Home">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="66"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border BorderBrush="{StaticResource Divider}" BorderThickness="0,0,0,1" Padding="15,0" Background="Transparent">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button ToolTip="切换紧凑搜索和完整工作台" Click="ExpandClick" Padding="7,5">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock x:Name="ModeGlyph" FontFamily="{StaticResource Symbols}" FontSize="15" VerticalAlignment="Center" Margin="0,0,9,0" Text="&#xE740;"/>
+                  <Border Style="{StaticResource Keycap}"><TextBlock FontSize="12" Text="F2"/></Border>
+                </StackPanel>
+              </Button>
+              <Button x:Name="PanelBtn" Style="{StaticResource Icon}" Content="&#xE9F9;" Click="TogglePanel" ToolTip="开关参数台"/>
+              <Button Style="{StaticResource Icon}" Content="&#xE713;" ToolTip="卡片、参数台与热键设置" Click="SettingsClick"/>
+              <Button Style="{StaticResource Icon}" Content="&#xE711;" ToolTip="收起工作台  Esc" Click="DismissClick" FontSize="14"/>
+            </StackPanel>
+            <TextBlock FontFamily="{StaticResource Symbols}" FontSize="20" VerticalAlignment="Center" Margin="6,0,16,0" Text="&#xE721;"/>
+            <Grid VerticalAlignment="Center">
+              <TextBlock x:Name="Hint" Text="搜索项目、工具、网页或操作" FontSize="18" Foreground="{StaticResource Sub}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+              <TextBox x:Name="Query" Padding="0" Background="Transparent" BorderThickness="0" Height="37" FontSize="18" TextChanged="QueryChanged"/>
+            </Grid>
+          </DockPanel>
+        </Border>
+        <Grid Grid.Row="1" Grid.RowSpan="3" Margin="15,0" Height="66" VerticalAlignment="Top">
+          <UniformGrid x:Name="Quick" Rows="1" VerticalAlignment="Center"/>
+        </Grid>
+        <Grid Grid.Row="1" Margin="15,0" ClipToBounds="True">
+          <ScrollViewer x:Name="Dashboard" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="1,14,1,5">
+            <local:LayoutBoard x:Name="Board">
+              <Border Style="{StaticResource Card}" Background="#5D273455">
+                <DockPanel>
+                  <DockPanel DockPanel.Dock="Top" Style="{StaticResource Heading}">
+                    <Button Style="{StaticResource Icon}" DockPanel.Dock="Right" Content="&#xE710;" Padding="6,3" FontSize="14" ToolTip="添加项目" Click="AddProject"/>
+                    <Button DockPanel.Dock="Right" Content="恢复上次" Padding="7,2" FontSize="13" ToolTip="预览并选择上次启动的项目入口" Foreground="{StaticResource Blue}" Click="RestoreLast"/>
+                    <TextBlock Text="常用项目" Style="{StaticResource Title}"/>
+                  </DockPanel>
+                  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <WrapPanel x:Name="Projects"/>
+                  </ScrollViewer>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource Card}">
+                <DockPanel>
+                  <DockPanel DockPanel.Dock="Top" Style="{StaticResource Heading}">
+                    <Button Style="{StaticResource Icon}" DockPanel.Dock="Right" Content="&#xE710;" FontSize="14" Padding="6,3" ToolTip="添加工具、目录或网页" Click="AddAction"/>
+                    <Button DockPanel.Dock="Right" Content="＋ 多步" Padding="7,2" FontSize="13" ToolTip="新建多步操作" Foreground="{StaticResource Lavender}" Click="AddSequence"/>
+                    <TextBlock Text="快捷操作" Style="{StaticResource Title}"/>
+                  </DockPanel>
+                  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <UniformGrid x:Name="Actions" Columns="2" VerticalAlignment="Top"/>
+                  </ScrollViewer>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource Card}">
+                <DockPanel>
+                  <DockPanel DockPanel.Dock="Top" Height="25">
+                    <TextBlock Text="内存" Style="{StaticResource Title}" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="Ram" FontFamily="Cascadia Mono,Consolas" Foreground="{StaticResource Blue}" FontSize="14" TextAlignment="Right" VerticalAlignment="Center"/>
+                  </DockPanel>
+                  <local:Trend x:Name="RamGraph" Margin="0,8,0,0"/>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource Card}">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Top" Text="网速" Style="{StaticResource Title}" VerticalAlignment="Center" Margin="0,1,0,0"/>
+                  <Viewbox DockPanel.Dock="Top" StretchDirection="DownOnly" HorizontalAlignment="Left" Height="20" Margin="0,2,0,0">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock x:Name="Down" FontFamily="Cascadia Mono,Consolas" FontSize="14" Foreground="{StaticResource Cyan}"/>
+                      <TextBlock x:Name="Up" FontFamily="Cascadia Mono,Consolas" FontSize="14" Margin="14,0,0,0" Foreground="{StaticResource Lavender}"/>
+                    </StackPanel>
+                  </Viewbox>
+                  <local:Trend x:Name="NetGraph" Network="True" Margin="0,5,0,0"/>
+                </DockPanel>
+              </Border>
+              <Border Style="{StaticResource Card}">
+                <StackPanel>
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Foreground="{StaticResource Blue}" Padding="4,0" FontSize="12" Content="打开客户端" Click="OpenClash"/>
+                    <TextBlock x:Name="ProxyTitle" Text="Clash Party" TextTrimming="CharacterEllipsis" Style="{StaticResource Title}" Foreground="{StaticResource Cyan}"/>
+                  </DockPanel>
+                  <TextBlock x:Name="NodeValue" TextTrimming="CharacterEllipsis" FontSize="17" Margin="0,6,0,2"/>
+                  <TextBlock x:Name="NodePath" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{StaticResource Sub}"/>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Card}">
+                <StackPanel>
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Foreground="{StaticResource Blue}" Padding="4,0" FontSize="12" Content="刷新" Click="RefreshQuotaClick"/>
+                    <TextBlock x:Name="MoneyTitle" Text="API 余额" TextTrimming="CharacterEllipsis" Style="{StaticResource Title}"/>
+                  </DockPanel>
+                  <TextBlock x:Name="BalanceValue" TextTrimming="CharacterEllipsis" FontSize="17" Foreground="{StaticResource Lavender}" Margin="0,6,0,2"/>
+                  <TextBlock x:Name="BalanceInfo" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{StaticResource Sub}"/>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Card}">
+                <StackPanel>
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Foreground="{StaticResource Blue}" Padding="4,0" FontSize="12" Content="刷新" Click="RefreshQuotaClick"/>
+                    <TextBlock x:Name="QuotaTitle" Text="Codex 周剩余" TextTrimming="CharacterEllipsis" Style="{StaticResource Title}"/>
+                  </DockPanel>
+                  <TextBlock x:Name="CodexValue" TextTrimming="CharacterEllipsis" FontSize="17" Foreground="{StaticResource Blue}" Margin="0,6,0,2"/>
+                  <TextBlock x:Name="CodexInfo" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{StaticResource Sub}"/>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Card}">
+                <DockPanel>
+                  <DockPanel DockPanel.Dock="Top" Height="25">
+                    <TextBlock Text="CPU" Style="{StaticResource Title}"/>
+                    <TextBlock x:Name="Processor" FontFamily="Cascadia Mono,Consolas" Foreground="{StaticResource Cyan}" TextAlignment="Right" VerticalAlignment="Center"/>
+                  </DockPanel>
+                  <local:Trend x:Name="CpuGraph" Margin="0,8,0,0"/>
+                </DockPanel>
+              </Border>
+            </local:LayoutBoard>
+          </ScrollViewer>
+          <ScrollViewer x:Name="Hits" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,5">
+            <StackPanel x:Name="Matches"/>
+          </ScrollViewer>
+        </Grid>
+        <TextBlock x:Name="Notice" Grid.Row="2" Visibility="Collapsed" Foreground="#FFCA93" FontSize="12" TextWrapping="Wrap" Margin="22,4,20,6"/>
+        <Border Grid.Row="3" x:Name="Foot" Visibility="Collapsed" BorderBrush="{StaticResource Divider}" BorderThickness="0,1,0,0" Padding="15,6" Background="Transparent">
+          <DockPanel Height="36">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <StackPanel x:Name="LayoutTools" Visibility="Collapsed" Orientation="Horizontal">
+                <Button Click="LayoutCardsClick" Foreground="{StaticResource Cyan}" Content="增删模块"/>
+                <Button x:Name="BackStep" Content="撤销" ToolTip="Ctrl + Z" Click="BackStepClick"/>
+                <Button x:Name="ForwardStep" Content="重做" ToolTip="Ctrl + Y" Click="ForwardStepClick"/>
+                <Button Click="ResetLayoutClick" Content="恢复默认"/>
+                <Button Click="UndoLayoutClick" Content="取消"/>
+              </StackPanel>
+              <Button x:Name="FilesButton" Content="配置文件" Click="FileOptions" Foreground="{StaticResource Sub}" ToolTip="导入、导出与恢复上一版"/>
+              <Button x:Name="LayoutButton" Click="LayoutClick" Foreground="{StaticResource Blue}" Content="编辑布局"/>
+            </StackPanel>
+            <TextBlock x:Name="FooterText" Text="Enter  打开      Ctrl+K  更多操作      Esc  收起" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{StaticResource Sub}" FontSize="12"/>
+          </DockPanel>
+        </Border>
+      </Grid>
+      <Grid x:Name="Preferences" Visibility="Collapsed" Margin="21,12">
+        <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition/><RowDefinition Height="54"/></Grid.RowDefinitions>
+        <DockPanel Background="Transparent" LastChildFill="False">
+          <Button Style="{StaticResource Icon}" Content="&#xE72B;" ToolTip="取消并返回" Click="CancelSettings"/>
+          <TextBlock FontSize="19" Margin="8,0" Style="{StaticResource Title}" Text="卡片与热键"/>
+          <Button Click="EntryVisibility" Content="工作台入口" Foreground="{StaticResource Blue}" ToolTip="选择要在常用项目和快捷操作中显示的入口"/>
+          <Button x:Name="PreloadButton" Click="ChoosePreload" Foreground="{StaticResource Blue}"
+                  ToolTip="下次后台启动时生效。预热会提前加载搜索框和输入法，首次唤出更快，也会增加首次使用前的内存占用。"/>
+          <CheckBox x:Name="HudOn" Style="{StaticResource Switch}" DockPanel.Dock="Right" VerticalAlignment="Center" Content="显示参数台"/>
+        </DockPanel>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel>
+            <Grid Margin="0,10,0,8">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="1.32*"/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <Border Style="{StaticResource Card}">
+                <DockPanel>
+                  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,7" Height="26">
+                    <Border DockPanel.Dock="Right" Width="12"/>
+                    <TextBlock DockPanel.Dock="Right" Text="参数台" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Cyan}"/>
+                    <TextBlock DockPanel.Dock="Right" Text="工作台" Width="58" TextAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Blue}"/>
+                    <TextBlock Style="{StaticResource Title}" Text="数据卡片"/>
+                  </DockPanel>
+                  <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                    <DockPanel>
+                      <Button DockPanel.Dock="Left" Padding="2,4" Content="＋ 添加卡片" Click="AddHudCard" Foreground="{StaticResource Blue}"/>
+                      <Button x:Name="QuotaRefresh" DockPanel.Dock="Right" Padding="5,4" Content="刷新额度" FontSize="12" Foreground="{StaticResource Lavender}" Click="RefreshQuotaClick"/>
+                      <TextBlock x:Name="QuotaStatus" FontSize="12" Foreground="{StaticResource Sub}" TextTrimming="CharacterEllipsis" Margin="8,0" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Button x:Name="AdapterBtn" Padding="6,5" BorderBrush="{StaticResource Stroke}" Click="ChooseAdapter" HorizontalContentAlignment="Stretch" Margin="0,4,0,0">
+                      <DockPanel><TextBlock DockPanel.Dock="Right" Text="⌄"/><TextBlock x:Name="AdapterLabel" FontSize="13" TextTrimming="CharacterEllipsis"/></DockPanel>
+                    </Button>
+                  </StackPanel>
+                  <ScrollViewer x:Name="CardScroll" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled" MaxHeight="320">
+                    <StackPanel x:Name="CardRows"/>
+                  </ScrollViewer>
+                </DockPanel>
+              </Border>
+              <Border Grid.Column="2" Style="{StaticResource Card}">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,7">
+                    <Button x:Name="MoveHudButton" DockPanel.Dock="Right" Content="显示拖动锚点" Padding="6,3"
+                            Foreground="{StaticResource Cyan}" ToolTip="长按任一卡片上的锚点 0.3 秒，即可拖动整个参数台。再次按移动热键可取消。"/>
+                    <TextBlock Style="{StaticResource Title}" Text="参数台布局"/>
+                  </DockPanel>
+                  <Button x:Name="MonitorBtn" HorizontalContentAlignment="Stretch" Padding="8,5" BorderBrush="{StaticResource Stroke}" Click="ChooseMonitor">
+                    <DockPanel><TextBlock DockPanel.Dock="Right" Text="⌄"/><TextBlock x:Name="MonitorLabel" TextTrimming="CharacterEllipsis"/></DockPanel>
+                  </Button>
+                  <UniformGrid x:Name="Corners" Columns="2" Margin="-2,9,-2,4"/>
+                  <WrapPanel>
+                    <CheckBox x:Name="AlignHorizontal" Content="横排"/>
+                    <CheckBox x:Name="IconsOn" Content="图标"/>
+                    <CheckBox x:Name="LabelsOn" Content="标签"/>
+                    <CheckBox x:Name="AvoidCaption" Content="避开标题栏" ToolTip="靠上停放时至少留出 40 个逻辑像素"/>
+                  </WrapPanel>
+                  <TextBlock x:Name="SizeLabel" Foreground="{StaticResource Sub}" FontSize="12" Margin="0,7,0,3"/>
+                  <Slider x:Name="HudSize" Minimum="11" Maximum="18" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                  <TextBlock x:Name="WidthLabel" Foreground="{StaticResource Sub}" FontSize="12" Margin="0,7,0,3"/>
+                  <Slider x:Name="HudWidth" Minimum="240" Maximum="400" TickFrequency="5" IsSnapToTickEnabled="True"/>
+                  <TextBlock x:Name="OpacityLabel" Foreground="{StaticResource Sub}" FontSize="12" Margin="0,7,0,3"/>
+                  <Slider x:Name="HudAlpha" Minimum="15" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" ToolTip="仅调整背景不透明度，数值越低，背景越透明。"/>
+                  <TextBlock x:Name="MarginLabel" Foreground="{StaticResource Sub}" FontSize="12" Margin="0,7,0,3"/>
+                  <Slider x:Name="HudMargin" Minimum="0" Maximum="80" TickFrequency="2" IsSnapToTickEnabled="True"/>
+                  <DockPanel Margin="0,14,0,0" ToolTip="仅从本机 127.0.0.1 读取，保存后生效">
+                    <TextBlock Text="Magpie 本机端口" VerticalAlignment="Center" Foreground="{StaticResource Sub}" FontSize="13"/>
+                    <TextBox x:Name="PortBox" MaxLength="5" HorizontalAlignment="Right" Width="86" Padding="8,5"/>
+                  </DockPanel>
+                </StackPanel>
+              </Border>
+            </Grid>
+            <TextBlock Text="全局热键   ·   点击输入框后按下新组合" FontSize="13" Foreground="{StaticResource Sub}" Margin="2,5,0,7"/>
+            <UniformGrid Columns="3">
+              <DockPanel Margin="0,0,8,0"><TextBlock Text="工作台" VerticalAlignment="Center" Margin="0,0,11,0"/><TextBox x:Name="WorkKey" PreviewKeyDown="CaptureKey" IsReadOnly="True"/></DockPanel>
+              <DockPanel Margin="8,0"><TextBlock Text="参数台开关" VerticalAlignment="Center" Margin="0,0,11,0"/><TextBox x:Name="PanelKey" PreviewKeyDown="CaptureKey" IsReadOnly="True"/></DockPanel>
+              <DockPanel Margin="8,0,0,0"><TextBlock Text="移动参数台" VerticalAlignment="Center" Margin="0,0,11,0"/><TextBox x:Name="MoveKey" PreviewKeyDown="CaptureKey" IsReadOnly="True"/></DockPanel>
+            </UniformGrid>
+          </StackPanel>
+        </ScrollViewer>
+        <DockPanel Grid.Row="2" VerticalAlignment="Center">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button Click="CancelSettings" Content="取消" Padding="17,7"/>
+            <Button Click="SaveSettings" Content="保存" Background="#395EAD" Padding="23,7" Margin="8,0,0,0"/>
+          </StackPanel>
+          <Grid VerticalAlignment="Center">
+            <TextBlock x:Name="KeyFeedback" Foreground="#FFCA93" FontSize="13" TextWrapping="Wrap"/>
+            <TextBlock Foreground="{StaticResource Sub}" FontSize="12" Text="箭头调整顺序，点卡片名切换来源或单位。长按锚点 0.3 秒可拖动整个参数台。" TextTrimming="CharacterEllipsis">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                  <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=KeyFeedback}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </Grid>
+        </DockPanel>
+      </Grid>
+    </Grid>
+  </Border>
+  </local:PopupHost>
+</Window>

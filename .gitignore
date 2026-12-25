@@ -1,0 +1,13 @@
+/.tools/
+/WorkStation-Prototype/
+/output/
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+.env
+.env.*
+settings.json
+settings.json.*
+workbench-position.json
